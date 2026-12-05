@@ -2,6 +2,8 @@
 
 Chromeで表示中の画像を確認し、画像来歴情報、端末内画像モデル、任意のOpenAI Content Provenance APIを使って判定理由付きバッジを表示する一般配布版Chrome拡張機能です。
 
+バージョンごとの変更は [変更履歴](CHANGELOG.md) を参照してください。
+
 バッジ表示：
 
 - AI【SynthID】
@@ -12,14 +14,24 @@ Chromeで表示中の画像を確認し、画像来歴情報、端末内画像�
 
 通常のモデル判定、C2PA・メタデータ解析、周波数・ノイズ解析は端末内で実行します。OpenAIによるSynthID検証は任意・既定オフで、利用者自身のAPIキーを設定した場合だけ画像をOpenAI APIへ送信します。
 
+## ローカル判定モデル
+
+ポップアップの「ローカル判定モデル」で、Community Forensics Frontier、Detectra v3、Distilled ViT Q4から選択できます。初期設定はCommunity Forensics Frontierです。選択すると設定が自動保存され、開いているページの画像を再判定します。
+
+以前にCommunity Forensics ViTまたはCapCheck ViT-Base Q4を選んでいた場合は、Community Forensics Frontierで判定します。
+
 ## インストール
 
-1. GitHub Releasesから `ai-image-badge-release-v0.14.7.zip` を取得して展開します。
+1. GitHub Releasesから `ai-image-badge-release-v0.14.8.zip` を取得して展開します。
 2. Chromeで `chrome://extensions` を開きます。
 3. 「デベロッパーモード」を有効にします。
 4. 「パッケージ化されていない拡張機能を読み込む」から展開フォルダーを選択します。
 
 Chrome内部ページ、Chromeウェブストア、新しいタブなど、Chromeが拡張スクリプトを許可しないページでは動作しません。
+
+## プライバシーポリシー
+
+データの取扱い、任意のOpenAI検証、保存期間、問い合わせ先は[プライバシーポリシー（日本語）](PRIVACY_POLICY_JA.md)に記載しています。同じ文書を一般版Release ZIPにも同梱しています。
 
 ## 表示言語
 
@@ -34,7 +46,7 @@ npm install
 npm run check
 ```
 
-5種類のONNXモデルはGit LFS対象です。clone前に `git lfs install`、clone後に `git lfs pull` を実行してください。Git LFSを使わずに取得すると、モデルが小さなポインターファイルのままになり、ローカル判定は動作しません。一般利用者向けのRelease ZIPにはモデル実体を同梱しています。
+3種類のONNXモデルはGit LFS対象です。clone前に `git lfs install`、clone後に `git lfs pull` を実行してください。Git LFSを使わずに取得すると、モデルが小さなポインターファイルのままになり、ローカル判定は動作しません。一般利用者向けのRelease ZIPにはモデル実体を同梱しています。
 
 ## 判定上の注意
 
