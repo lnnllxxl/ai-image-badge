@@ -20,7 +20,7 @@
     "message": "許可リストにルールがあるため、このページでは解析しません。設定画面でURLを追加できます。"
   },
   "apiC2paDetected": {
-    "message": "OpenAI公式APIが信頼済みContent Credentialsを検出しました"
+    "message": "OpenAIのContent Provenance APIが信頼済みContent Credentialsを検出しました"
   },
   "apiErrorDetail": {
     "message": "OpenAI SynthID検証エラー: $arg1$",
@@ -42,7 +42,7 @@
     }
   },
   "apiSynthIdDetected": {
-    "message": "OpenAI公式APIがSynthIDウォーターマークを検出しました"
+    "message": "OpenAIのContent Provenance APIがSynthIDウォーターマークを検出しました"
   },
   "badgeC2pa": {
     "message": "AI【C2PA】"
@@ -85,6 +85,78 @@
   },
   "credentialsAi": {
     "message": "Content Credentials に生成AI由来の記録があります"
+  },
+  "debugCached": {
+    "message": "キャッシュ"
+  },
+  "debugDemo": {
+    "message": "操作テスト用の模擬スコアです。実測時間はありません。"
+  },
+  "debugDetected": {
+    "message": "検出"
+  },
+  "debugDone": {
+    "message": "完了"
+  },
+  "debugElapsed": {
+    "message": "判定開始から完了まで　"
+  },
+  "debugFailed": {
+    "message": "取得失敗"
+  },
+  "debugFinished": {
+    "message": "完了まで"
+  },
+  "debugFrequency": {
+    "message": "周波数の異常度"
+  },
+  "debugMetadata": {
+    "message": "画像メタデータ"
+  },
+  "debugMode": {
+    "message": "デバッグモード"
+  },
+  "debugModeHelp": {
+    "message": "画像のバッジを開くと、各判定の所要時間・スコアと総合スコアを表示します。"
+  },
+  "debugNoEvidence": {
+    "message": "追加情報なし"
+  },
+  "debugNoMatch": {
+    "message": "該当なし"
+  },
+  "debugNotDetected": {
+    "message": "未検出"
+  },
+  "debugNote": {
+    "message": "総合スコアは判定ルールが採用した値です。根拠がしきい値に届かない場合は0%です。全体の時間には並列処理や待ち時間を含みます。"
+  },
+  "debugOverall": {
+    "message": "総合スコア"
+  },
+  "debugPrepare": {
+    "message": "画像取得・デコード"
+  },
+  "debugProvenance": {
+    "message": "OpenAI来歴検証"
+  },
+  "debugRetry": {
+    "message": "ページ内で再確認"
+  },
+  "debugSkipped": {
+    "message": "未実行"
+  },
+  "debugStage": {
+    "message": "判定項目"
+  },
+  "debugTime": {
+    "message": "所要時間"
+  },
+  "debugUrl": {
+    "message": "配信元URL（参考）"
+  },
+  "debugValue": {
+    "message": "結果・スコア"
   },
   "demoReason": {
     "message": "操作テスト用の模擬OpenAI SynthID検出です。実際のOpenAI APIは呼び出していません。"
@@ -183,7 +255,7 @@
     "message": "AI IMAGE BADGE"
   },
   "frequencyAnalysisModeHelp": {
-    "message": "初期値は高速です。標準では強いモデル候補だけ5領域を追加解析し、詳細では9領域を解析します。"
+    "message": "すべての対象画像を選んだ品質で解析します。初期値は高速です。"
   },
   "frequencyAnalysisModeLabel": {
     "message": "周波数解析の品質"
@@ -201,7 +273,7 @@
     "message": "高速（64px・1領域）"
   },
   "frequencyModeStandard": {
-    "message": "標準（候補のみ128px・5領域）"
+    "message": "標準（128px・5領域）"
   },
   "frequencyProfileDetail": {
     "message": "周波数解析：$profile$（$regions$領域・$size$px・$backend$$jpeg$）",
@@ -365,6 +437,12 @@
   "methodPrefix": {
     "message": "判定方式："
   },
+  "modelDetectraV3": {
+    "message": "Detectra v3（44MB）"
+  },
+  "modelFrontier": {
+    "message": "Community Forensics Frontier（標準・44MB）"
+  },
   "modelLoadFirst": {
     "message": "$model$: 初回に読み込み（$backend$、$thresholds$）",
     "placeholders": {
@@ -415,6 +493,12 @@
       }
     }
   },
+  "modelSettingsLoadError": {
+    "message": "モデル設定を読み込めませんでした。ポップアップを開き直してください。"
+  },
+  "modelSettingsSaveError": {
+    "message": "モデル設定を保存できませんでした。もう一度お試しください。"
+  },
   "modelStatusFailed": {
     "message": "ローカル画像モデル: 状態を取得できませんでした"
   },
@@ -434,7 +518,7 @@
     "message": "注意："
   },
   "officialApi": {
-    "message": "OpenAI公式Content Provenance API"
+    "message": "OpenAIのContent Provenance API"
   },
   "offscreenJustification": {
     "message": "画像分類モデルを端末内で実行し、全タブで1つのモデルを共有するため。"
@@ -595,7 +679,7 @@
     "message": "AI画像と判定しました（SynthIDを検出）"
   },
   "synthIdMethod": {
-    "message": "OpenAI SynthID（OpenAI公式Content Provenance API）"
+    "message": "OpenAI SynthID（OpenAIのContent Provenance API）"
   },
   "tabConnectionFailed": {
     "message": "このタブへ接続できませんでした"
@@ -623,7 +707,7 @@
     }
   },
   "trustedC2paMethod": {
-    "message": "信頼済みC2PA（OpenAI公式Content Provenance API）"
+    "message": "信頼済みC2PA（OpenAIのContent Provenance API）"
   },
   "ui001": {
     "message": "ページを確認しています…"
@@ -718,17 +802,8 @@
   "ui033": {
     "message": "ローカル判定モデル"
   },
-  "ui034": {
-    "message": "モデルごとに学習データと出力傾向が異なります。変更して保存すると、開いているページを選択モデルで再判定します。"
-  },
-  "ui035": {
-    "message": "Community Forensics ViT（標準・87MB）"
-  },
   "ui036": {
     "message": "Distilled ViT Q4（軽量・11MB）"
-  },
-  "ui037": {
-    "message": "CapCheck ViT-Base Q4（CIFAKE・57MB）"
   },
   "ui041": {
     "message": "グラフィックボード（GPU）を使用する"
@@ -758,7 +833,7 @@
     "message": "OpenAI SynthID検証を使う"
   },
   "ui050": {
-    "message": "画像をOpenAI公式APIへアップロードし、SynthIDを最優先、次に信頼済みC2PAを確認します。画像取得時に認証用Cookieは送らず、ログインが必要な画像はOpenAIへ送信しません。SNSで変換・圧縮された画像は検出できない場合があります。API利用料・送信データにはOpenAIの条件が適用されます。既定はオフです。"
+    "message": "画像をOpenAIのContent Provenance APIへアップロードし、SynthIDを最優先、次に信頼済みC2PAを確認します。画像取得時に認証用Cookieは送らず、ログインが必要な画像はOpenAIへ送信しません。SNSで変換・圧縮された画像は検出できない場合があります。API利用料・送信データにはOpenAIの条件が適用されます。既定はオフです。"
   },
   "ui051": {
     "message": "OpenAI APIキー"
@@ -797,7 +872,7 @@
     "message": "判定について"
   },
   "ui063": {
-    "message": "URLルールは閲覧中のページURLへ適用され、画像配信元URLには適用されません。除外リストが常に優先されます。同梱3モデルの確率は同じ尺度ではなく、画像の編集・圧縮・未知の生成器で結果が変わります。"
+    "message": "URLルールは閲覧中のページURLへ適用され、画像配信元URLには適用されません。除外リストが常に優先されます。選択できる3モデルの確率は同じ尺度ではなく、画像の編集・圧縮・未知の生成器で結果が変わります。"
   },
   "ui064": {
     "message": "AI可能性判定しきい値"
@@ -871,12 +946,6 @@
   "ui087": {
     "message": "設定で「CSS背景画像も確認する」を有効にすると AI【モデル判定】バッジが付きます。"
   },
-  "ui088": {
-    "message": "実際のHTTPS画像URL"
-  },
-  "ui089": {
-    "message": "GitHub上のStable Diffusion公式サンプルを取得し、画像本体だけで判定します。URLや説明文は判定根拠にしません。"
-  },
   "ui090": {
     "message": "OpenAI SynthID操作デモ"
   },
@@ -894,9 +963,6 @@
   },
   "ui095": {
     "message": "紫色の抽象背景"
-  },
-  "ui096": {
-    "message": "Stable Diffusion公式リポジトリのサンプル画像"
   },
   "unavailableCount": {
     "message": "$count$件は画像配信元の制限により画像本体を取得できず、判定を完了できませんでした。",

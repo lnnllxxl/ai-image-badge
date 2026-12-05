@@ -34,16 +34,12 @@
         <input type="checkbox" name="showUndetermined">
       </label>
       <label class="row">
+        <span><b data-i18n="debugMode">デバッグモード</b><small data-i18n="debugModeHelp">画像のバッジを開くと、各判定の所要時間・スコアと総合スコアを表示します。</small></span>
+        <input type="checkbox" name="debugMode">
+      </label>
+      <label class="row">
         <span><b data-i18n="ui031">ローカル画像モデルを使う</b><small data-i18n="ui032">選択したViTモデルで画像のピクセルを端末内解析します。初回は同梱モデルの読み込みに時間がかかります。</small></span>
         <input type="checkbox" name="usePixelClassifier">
-      </label>
-      <label class="row model-row">
-        <span><b data-i18n="ui033">ローカル判定モデル</b><small data-i18n="ui034">モデルごとに学習データと出力傾向が異なります。変更して保存すると、開いているページを選択モデルで再判定します。</small></span>
-        <select name="localModel" aria-label="ローカル判定モデル" data-i18n-aria-label="ui033">
-          <option value="community" data-i18n="ui035">Community Forensics ViT（標準・87MB）</option>
-          <option value="distilled" data-i18n="ui036">Distilled ViT Q4（軽量・11MB）</option>
-          <option value="capcheck" data-i18n="ui037">CapCheck ViT-Base Q4（CIFAKE・57MB）</option>
-        </select>
       </label>
       <label class="row">
         <span><b data-i18n="ui041">グラフィックボード（GPU）を使用する</b><small data-i18n="ui042">ローカル画像モデルと詳細モードの周波数FFTをWebGPUで高速化します。高速・標準の周波数解析はCPUを使用し、GPU利用不可時もCPUへ自動切替します。既定はオフです。</small></span>
@@ -66,15 +62,15 @@
         <input type="checkbox" name="useFrequencyAnalysis">
       </label>
       <label class="row model-row">
-        <span><b data-i18n="frequencyAnalysisModeLabel">周波数解析の品質</b><small data-i18n="frequencyAnalysisModeHelp">初期値は高速です。標準では強いモデル候補だけ5領域を追加解析し、詳細では9領域を解析します。</small></span>
+        <span><b data-i18n="frequencyAnalysisModeLabel">周波数解析の品質</b><small data-i18n="frequencyAnalysisModeHelp">すべての対象画像を選んだ品質で解析します。初期値は高速です。</small></span>
         <select name="frequencyAnalysisMode" aria-label="周波数解析の品質" data-i18n-aria-label="frequencyAnalysisModeLabel">
           <option value="fast" data-i18n="frequencyModeFast">高速（64px・1領域）</option>
-          <option value="standard" data-i18n="frequencyModeStandard">標準（候補のみ128px・5領域）</option>
+          <option value="standard" data-i18n="frequencyModeStandard">標準（128px・5領域）</option>
           <option value="detailed" data-i18n="frequencyModeDetailed">詳細（256px・9領域）</option>
         </select>
       </label>
       <label class="row warning-row">
-        <span><b data-i18n="ui049">OpenAI SynthID検証を使う</b><small data-i18n="ui050">画像をOpenAI公式APIへアップロードし、SynthIDを最優先、次に信頼済みC2PAを確認します。画像取得時に認証用Cookieは送らず、ログインが必要な画像はOpenAIへ送信しません。SNSで変換・圧縮された画像は検出できない場合があります。API利用料・送信データにはOpenAIの条件が適用されます。既定はオフです。</small></span>
+        <span><b data-i18n="ui049">OpenAI SynthID検証を使う</b><small data-i18n="ui050">画像をOpenAIのContent Provenance APIへアップロードし、SynthIDを最優先、次に信頼済みC2PAを確認します。画像取得時に認証用Cookieは送らず、ログインが必要な画像はOpenAIへ送信しません。SNSで変換・圧縮された画像は検出できない場合があります。API利用料・送信データにはOpenAIの条件が適用されます。既定はオフです。</small></span>
         <input type="checkbox" name="useOpenAiProvenance">
       </label>
       <div class="row secret-row">
@@ -110,7 +106,7 @@
 
     <section class="notice">
       <h2 data-i18n="ui062">判定について</h2>
-      <p data-i18n="ui063">URLルールは閲覧中のページURLへ適用され、画像配信元URLには適用されません。除外リストが常に優先されます。同梱3モデルの確率は同じ尺度ではなく、画像の編集・圧縮・未知の生成器で結果が変わります。</p>
+      <p data-i18n="ui063">URLルールは閲覧中のページURLへ適用され、画像配信元URLには適用されません。除外リストが常に優先されます。選択できる3モデルの確率は同じ尺度ではなく、画像の編集・圧縮・未知の生成器で結果が変わります。</p>
     </section>
   </main>
 

@@ -20,7 +20,7 @@
     "message": "This page does not match the allowlist. Add its URL in settings to enable analysis."
   },
   "apiC2paDetected": {
-    "message": "The official OpenAI API detected trusted Content Credentials"
+    "message": "OpenAI's Content Provenance API detected trusted Content Credentials"
   },
   "apiErrorDetail": {
     "message": "OpenAI SynthID check error: $arg1$",
@@ -42,7 +42,7 @@
     }
   },
   "apiSynthIdDetected": {
-    "message": "The official OpenAI API detected a SynthID watermark"
+    "message": "OpenAI's Content Provenance API detected a SynthID watermark"
   },
   "badgeC2pa": {
     "message": "AI [C2PA]"
@@ -85,6 +85,78 @@
   },
   "credentialsAi": {
     "message": "Content Credentials indicate generative AI origin"
+  },
+  "debugCached": {
+    "message": "Cached"
+  },
+  "debugDemo": {
+    "message": "This demo uses simulated scores. Timings are unavailable."
+  },
+  "debugDetected": {
+    "message": "Detected"
+  },
+  "debugDone": {
+    "message": "Done"
+  },
+  "debugElapsed": {
+    "message": "Total elapsed time: "
+  },
+  "debugFailed": {
+    "message": "Failed"
+  },
+  "debugFinished": {
+    "message": "Elapsed"
+  },
+  "debugFrequency": {
+    "message": "Frequency anomaly"
+  },
+  "debugMetadata": {
+    "message": "Image metadata"
+  },
+  "debugMode": {
+    "message": "Debug mode"
+  },
+  "debugModeHelp": {
+    "message": "Show the time and score for each check and the overall score in the image badge details."
+  },
+  "debugNoEvidence": {
+    "message": "No further evidence"
+  },
+  "debugNoMatch": {
+    "message": "No match"
+  },
+  "debugNotDetected": {
+    "message": "Not detected"
+  },
+  "debugNote": {
+    "message": "The overall score comes from the decision rules. It is 0% when evidence falls below the threshold. Total time includes parallel work and waiting."
+  },
+  "debugOverall": {
+    "message": "Overall score"
+  },
+  "debugPrepare": {
+    "message": "Image fetch and decode"
+  },
+  "debugProvenance": {
+    "message": "OpenAI provenance"
+  },
+  "debugRetry": {
+    "message": "Page metadata retry"
+  },
+  "debugSkipped": {
+    "message": "Not run"
+  },
+  "debugStage": {
+    "message": "Check"
+  },
+  "debugTime": {
+    "message": "Time"
+  },
+  "debugUrl": {
+    "message": "Source URL (advisory)"
+  },
+  "debugValue": {
+    "message": "Result / score"
   },
   "demoReason": {
     "message": "Simulated OpenAI SynthID detection for UI testing. The real OpenAI API was not called."
@@ -183,7 +255,7 @@
     "message": "AI IMAGE BADGE"
   },
   "frequencyAnalysisModeHelp": {
-    "message": "Fast is the default. Standard adds five region checks only for strong model candidates, while Detailed analyzes nine regions."
+    "message": "Analyze every eligible image at the selected quality. Fast is the default."
   },
   "frequencyAnalysisModeLabel": {
     "message": "Frequency analysis quality"
@@ -201,7 +273,7 @@
     "message": "Fast (64 px, 1 region)"
   },
   "frequencyModeStandard": {
-    "message": "Standard (128 px, 5 regions for candidates)"
+    "message": "Standard (128 px, 5 regions)"
   },
   "frequencyProfileDetail": {
     "message": "Frequency analysis: $profile$ ($regions$ regions, $size$ px, $backend$$jpeg$)",
@@ -365,6 +437,12 @@
   "methodPrefix": {
     "message": "Method: "
   },
+  "modelDetectraV3": {
+    "message": "Detectra v3 (44 MB)"
+  },
+  "modelFrontier": {
+    "message": "Community Forensics Frontier (default, 44 MB)"
+  },
   "modelLoadFirst": {
     "message": "$model$: loads on first use ($backend$; $thresholds$)",
     "placeholders": {
@@ -415,6 +493,12 @@
       }
     }
   },
+  "modelSettingsLoadError": {
+    "message": "Could not load the model setting. Reopen this popup."
+  },
+  "modelSettingsSaveError": {
+    "message": "Could not save the model setting. Please try again."
+  },
   "modelStatusFailed": {
     "message": "Local image model: status unavailable"
   },
@@ -434,7 +518,7 @@
     "message": "Notice: "
   },
   "officialApi": {
-    "message": "Official OpenAI Content Provenance API"
+    "message": "OpenAI Content Provenance API"
   },
   "offscreenJustification": {
     "message": "Run image classification locally and share one model across all tabs."
@@ -595,7 +679,7 @@
     "message": "Classified as AI-generated (SynthID detected)"
   },
   "synthIdMethod": {
-    "message": "OpenAI SynthID (official OpenAI Content Provenance API)"
+    "message": "OpenAI SynthID (OpenAI Content Provenance API)"
   },
   "tabConnectionFailed": {
     "message": "Could not connect to this tab"
@@ -623,7 +707,7 @@
     }
   },
   "trustedC2paMethod": {
-    "message": "Trusted C2PA (official OpenAI Content Provenance API)"
+    "message": "Trusted C2PA (OpenAI Content Provenance API)"
   },
   "ui001": {
     "message": "Checking this page…"
@@ -718,17 +802,8 @@
   "ui033": {
     "message": "Local detection model"
   },
-  "ui034": {
-    "message": "Models differ in training data and output. Saving a change reanalyzes open pages with the selected model."
-  },
-  "ui035": {
-    "message": "Community Forensics ViT (default, 87 MB)"
-  },
   "ui036": {
     "message": "Distilled ViT Q4 (lightweight, 11 MB)"
-  },
-  "ui037": {
-    "message": "CapCheck ViT-Base Q4 (CIFAKE, 57 MB)"
   },
   "ui041": {
     "message": "Use GPU acceleration"
@@ -758,7 +833,7 @@
     "message": "Use OpenAI SynthID checks"
   },
   "ui050": {
-    "message": "Upload images to the official OpenAI API, prioritizing SynthID, then trusted C2PA. Authentication cookies are not used; images requiring login are not sent to OpenAI. Social-media conversion/compression may prevent detection. OpenAI's terms apply to API charges and uploaded data. Off by default."
+    "message": "Upload images to OpenAI's Content Provenance API, prioritizing SynthID, then trusted C2PA. Authentication cookies are not used; images requiring login are not sent to OpenAI. Social-media conversion/compression may prevent detection. OpenAI's terms apply to API charges and uploaded data. Off by default."
   },
   "ui051": {
     "message": "OpenAI API key"
@@ -797,7 +872,7 @@
     "message": "About detection"
   },
   "ui063": {
-    "message": "URL rules apply to the page you are viewing, not to image source URLs. Exclusions always take priority. Scores from the three bundled models are not directly comparable; edits, compression, and unknown generators may change results."
+    "message": "URL rules apply to the page you are viewing, not to image source URLs. Exclusions always take priority. Scores from the three selectable models are not directly comparable; edits, compression, and unknown generators may change results."
   },
   "ui064": {
     "message": "Possibly AI threshold"
@@ -871,12 +946,6 @@
   "ui087": {
     "message": "Enable \"Also scan CSS background images\" in settings to show the AI [Model] badge."
   },
-  "ui088": {
-    "message": "Real HTTPS image URL"
-  },
-  "ui089": {
-    "message": "Loads an official Stable Diffusion sample from GitHub and analyzes only the image data. The URL and page description are not detection evidence."
-  },
   "ui090": {
     "message": "OpenAI SynthID UI demo"
   },
@@ -894,9 +963,6 @@
   },
   "ui095": {
     "message": "Purple abstract background"
-  },
-  "ui096": {
-    "message": "Sample image from the official Stable Diffusion repository"
   },
   "unavailableCount": {
     "message": "Analysis could not be completed for $count$ images because the image source blocked access to the image data.",

@@ -14,7 +14,7 @@ Chromeで表示中の画像を確認し、画像来歴情報、端末内画像�
 
 ## インストール
 
-1. GitHub Releasesから `ai-image-badge-release-v0.13.9.zip` を取得して展開します。
+1. GitHub Releasesから `ai-image-badge-release-v0.14.7.zip` を取得して展開します。
 2. Chromeで `chrome://extensions` を開きます。
 3. 「デベロッパーモード」を有効にします。
 4. 「パッケージ化されていない拡張機能を読み込む」から展開フォルダーを選択します。
@@ -34,7 +34,7 @@ npm install
 npm run check
 ```
 
-3種類のONNXモデルはGit LFS対象です。clone前に `git lfs install`、clone後に `git lfs pull` を実行してください。Git LFSを使わずに取得すると、モデルが小さなポインターファイルのままになり、ローカル判定は動作しません。一般利用者向けのRelease ZIPにはモデル実体を同梱しています。
+5種類のONNXモデルはGit LFS対象です。clone前に `git lfs install`、clone後に `git lfs pull` を実行してください。Git LFSを使わずに取得すると、モデルが小さなポインターファイルのままになり、ローカル判定は動作しません。一般利用者向けのRelease ZIPにはモデル実体を同梱しています。
 
 ## 判定上の注意
 
@@ -64,7 +64,7 @@ OpenAI APIなどの第三者サービスを利用する場合、その利用規�
 
 ## ライセンス
 
-本プロジェクトは [MIT License](LICENSE) で公開します。同梱する第三者コンポーネントの条件は `THIRD_PARTY_NOTICES.md` と `third_party/` を確認してください。
+本プロジェクトは [MIT License](LICENSE) で公開します。同梱するライセンス本文は [第三者通知](THIRD_PARTY_NOTICES.md) と [third_party フォルダー](third_party/) から確認できます。
 
 セキュリティ上の問題は、公開Issueではなく [`SECURITY.md`](SECURITY.md) の手順に従って非公開で報告してください。
 

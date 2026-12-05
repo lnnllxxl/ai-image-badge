@@ -132,6 +132,22 @@ header p { margin: 3px 0 0; color: #94a3b8; font-size: 12px; }
   line-height: 1.55;
 }
 
+.model-control { margin: 0 0 14px; }
+.model-control label { display: block; margin-bottom: 6px; color: #e2e8f0; font-size: 12px; font-weight: 700; }
+.model-control select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  color: #f8fafc;
+  background: #1e293b;
+  font: 12px system-ui, sans-serif;
+}
+.model-control select:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+.model-control select:disabled { opacity: .6; }
+.model-control p { margin: 6px 0 0; color: #fca5a5; font-size: 11px; }
+
 .network-note {
   margin: -5px 0 14px;
   padding: 8px 10px;

@@ -33,6 +33,15 @@
     </section>
 
     <p class="legend"><b data-i18n="ui005">AI判定</b> <span data-i18n="ui007">はOpenAI SynthID、生成AI由来のC2PA、またはモデル等による強い判定です。</span><b data-i18n="badgeMaybe">AIかも</b> <span data-i18n="ui008">は根拠が限定的・不一致・取得不能の結果、</span><b data-i18n="badgeNonAi">非生成かも</b> <span data-i18n="ui009">は生成AIの根拠が見つからない結果です。</span></p>
+    <div class="model-control">
+      <label for="local-model" data-i18n="ui033">ローカル判定モデル</label>
+      <select id="local-model" disabled>
+        <option value="frontier" data-i18n="modelFrontier">Community Forensics Frontier（標準・44MB）</option>
+        <option value="detectra-v3" data-i18n="modelDetectraV3">Detectra v3（44MB）</option>
+        <option value="distilled" data-i18n="ui036">Distilled ViT Q4（軽量・11MB）</option>
+      </select>
+      <p id="model-error" role="alert" hidden></p>
+    </div>
     <p id="model-note" class="network-note" data-i18n="ui010">ローカル画像モデル: 状態を確認中…</p>
     <p id="openai-note" class="network-note" hidden></p>
     <details id="openai-log" class="api-log" hidden>

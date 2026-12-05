@@ -101,7 +101,7 @@
     }
   }
 
-  globalThis.ChatGptAiMetadataFallback = Object.freeze({
+  globalThis.AiImageBadgeMetadataFallback = Object.freeze({
     inspectBytes,
     inspectSource
   });
