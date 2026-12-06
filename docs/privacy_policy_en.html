@@ -1,0 +1,110 @@
+html_content = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI IMAGE BADGE Privacy Policy</title>
+</head>
+<body>
+  <h1>AI IMAGE BADGE Privacy Policy</h1>
+
+  <p>Last Updated: September 2, 2026</p>
+
+  <p>This Privacy Policy explains how user data is handled by the Chrome extension "AI IMAGE BADGE" (hereinafter referred to as "the Extension").</p>
+
+  <p>Publisher / Data Controller: TAKAHISA AWAYA<br>
+  Contact: <strong>klein00android@gmail.com</strong></p>
+
+  <h2>1. Availability and Scope</h2>
+
+  <p>The Extension is available in distribution regions specified by the publisher on the Chrome Web Store. While this policy is intended for worldwide distribution, actual availability is subject to the store listing's regional settings. Nothing in this policy limits your statutory rights under applicable personal data or privacy laws in your jurisdiction.</p>
+
+  <p>On-device processing by the Extension is performed to provide the image detection features you requested by installing and enabling the Extension. OpenAI SynthID verification is a separate, optional feature that runs only when you have reviewed the disclosures, entered your API key, and explicitly enabled it. You may withdraw your consent to subsequent transmissions to OpenAI at any time by turning off this setting.</p>
+
+  <p>Where the GDPR or similar laws apply, the legal basis for on-device processing is that it is necessary to provide the extension functionality requested by the user (GDPR Article 6(1)(b)), and the legal basis for optional transmissions to OpenAI is the user's consent (GDPR Article 6(1)(a)). Even if you do not consent or if you withdraw consent, you can still use all on-device features other than OpenAI verification. In jurisdictions requiring a different legal basis, we comply with applicable local laws.</p>
+
+  <h2>2. Information We Handle</h2>
+
+  <p>To provide image detection features to users, the Extension handles the following information:</p>
+
+  <ul>
+    <li>URLs of HTTP/HTTPS pages you are viewing</li>
+    <li>Images displayed on the page, image URLs, image metadata, and surrounding descriptive text (such as <code>alt</code>, <code>title</code>, and captions)</li>
+    <li>User-configured settings, such as URL allow/block lists, detection thresholds, selected models, and display preferences</li>
+    <li>When OpenAI SynthID verification is enabled: your OpenAI API key, target images for verification, API verification results, and temporary error logs</li>
+  </ul>
+
+  <p>The Extension does not use identifiers for advertising, analytics, or user tracking.</p>
+
+  <h2>3. Purpose of Use and Processing Location</h2>
+
+  <p>Page URLs are used to apply URL rules, while images and accompanying metadata/text are used to assess the likelihood of generative AI origin and display badges and detection reasons. On-device models, frequency and noise analysis, and C2PA and metadata analysis are processed locally on your device.</p>
+
+  <p>When fetching images for on-device analysis, the browser may use your existing browsing session to access the image. The Extension does not directly read, store, or transmit cookie values to the publisher. Fetched images and analysis results are not transmitted outside your device, except when you use the optional OpenAI verification feature.</p>
+
+  <p>Configuration values are stored in Chrome Storage. General settings may be synced across devices if Chrome Sync is enabled. Your OpenAI API key is stored in Chrome's local storage area and is never saved to Chrome Sync.</p>
+
+  <h2>4. OpenAI SynthID Verification, Third-Party Transmission, and International Transfers (Optional)</h2>
+
+  <p>OpenAI SynthID verification is disabled by default. It operates only when you review the explanation on the settings screen, enter your own OpenAI API key, and explicitly enable it.</p>
+
+  <p>When enabled, supported public images are fetched without using authentication cookies or authenticated caches, and the image files are sent via HTTPS to OpenAI's Content Provenance API. Your API key is used in the HTTPS authorization header. Images requiring login are not transmitted. Page URLs, <code>alt</code>/<code>title</code>/caption text, browsing history, cookies, and local model scores are not sent to OpenAI, nor are they sent to any server operated by the publisher of the Extension.</p>
+
+  <p>OpenAI and its subprocessors may process images, API credentials, verification results, and related metadata outside your country of residence (including in the United States). Where EEA, UK, or other cross-border data transfer regulations apply, transfer conditions and safeguards are governed by the OpenAI agreements, data processing terms, and data residency settings applicable to your own OpenAI API account. Because the Extension uses the global <code>api.openai.com</code> endpoint, regional processing is not guaranteed.</p>
+
+  <p>Data transmitted to OpenAI is subject to OpenAI's API data usage policies:</p>
+
+  <ul>
+    <li><a href="https://developers.openai.com/api/docs/guides/your-data">https://developers.openai.com/api/docs/guides/your-data</a></li>
+  </ul>
+
+  <h2>5. Retention Period</h2>
+
+  <p>Detection results and API logs within the Extension are held temporarily in runtime memory and are cleared when the page is reloaded, re-checked, or when the Extension is stopped or disabled. The Extension does not permanently store image files or browsing history lists.</p>
+
+  <p>According to OpenAI's official documentation, API abuse monitoring logs may include customer content and are retained for up to 30 days by default, or longer if required by law or to protect the service or third parties from harm. OpenAI also states that if potential CSAM is detected in eligible image or file inputs, the image may be retained for manual review regardless of data retention settings. Because OpenAI's official documentation does not specifically state how these rules apply to the Content Provenance API, the Extension cannot guarantee immediate deletion of transmitted images.</p>
+
+  <p>Saved settings can be deleted from Chrome Sync storage by clicking "Reset to Defaults" (初期設定に戻す) on the settings screen, and your API key will be deleted from Chrome local storage. Uninstalling the Extension also deletes locally stored data on your device. If any settings remain in Chrome Sync, please reset them before uninstalling or manage them via your Google Account's Chrome Sync data settings. For data held by OpenAI, please use the data management controls applicable to your own OpenAI account.</p>
+
+  <h2>6. API Key Storage and Safe Use</h2>
+
+  <p>Your OpenAI API key is stored unencrypted in <code>chrome.storage.local</code> within your Chrome profile. Even if the input field masks the characters as a password, the stored data itself is not encrypted. While the Extension restricts access to this storage area to the Extension's own trusted contexts so that content scripts cannot read it, this does not protect the key from malware or separate processes on your device capable of reading your Chrome profile.</p>
+
+  <p>We recommend creating a dedicated OpenAI project and API key exclusively for this Extension and setting low usage and rate limits on the project. Do not share or reuse the key, and revoke it immediately on OpenAI's platform if you suspect your device has been lost or compromised.</p>
+
+  <h2>7. Data Subject and Consumer Rights and How to Exercise Them</h2>
+
+  <p>Depending on applicable laws, you may have rights regarding your personal data, including the right to notice of processing, access/disclosure, correction, deletion, restriction of processing, objection, data portability, withdrawal of consent, opt-out of sale or sharing, and non-discrimination. The Extension does not sell user data or share it for cross-context behavioral advertising.</p>
+
+  <p>For California residents, the categories of information that may have been handled in the preceding 12 months are: identifiers/credentials (optional API key), internet or other electronic network activity information (page URLs), and content viewed by the user (images and accompanying information). The purposes of use and disclosures to third parties are as described in Sections 3 and 4 of this policy; no data is sold or shared for behavioral advertising.</p>
+
+  <p>You can delete on-device settings and your API key by executing "Reset to Defaults" on the settings screen. You can stop future transmissions to OpenAI by turning off "Use OpenAI SynthID Verification." Uninstalling the Extension also removes locally stored data on your device.</p>
+
+  <p>To exercise your rights or submit questions or complaints regarding data held by the publisher, please contact us at the email address listed above. We may request minimal information necessary to verify your identity. Because the publisher does not normally receive or hold images, browsing history, or API logs, we cannot disclose, correct, or delete data we do not possess. For requests regarding data held by OpenAI, please use your OpenAI account's data management tools or follow OpenAI's instructions. Users in the EEA, UK, or similar jurisdictions may also have the right to lodge a complaint with their local data protection supervisory authority.</p>
+
+  <h2>8. Third-Party Disclosure, Sale, and Secondary Use</h2>
+
+  <p>The Extension does not sell user data. It does not use user data for advertising, creditworthiness assessments, insurance or lending decisions, employment decisions, or any purpose unrelated to the Extension's image detection functionality. Transmissions to third parties are strictly limited to sending data to the OpenAI API when you explicitly enable the optional feature.</p>
+
+  <p>The use of information received from Google APIs and handled by the Extension adheres to the Chrome Web Store User Data Policy, including the Limited Use requirements. User data is used solely to provide or improve the Extension's single purpose—image detection—and is never used for personalized advertising, data sales, data brokerage, or determining creditworthiness or lending eligibility.</p>
+
+  <p>The Extension's detection results are provided for informational purposes only and are not intended to make automated decisions that produce legal effects or similarly significant effects on users.</p>
+
+  <h2>9. Security</h2>
+
+  <p>HTTPS is used for all transmissions to OpenAI. Your OpenAI API key is never embedded in distributed extension packages and is never displayed in API logs. When fetching images to send to OpenAI, browsing session cookies and authenticated caches are not used. Even when a browsing session is used to fetch images for on-device analysis, the Extension never reads the cookie values themselves. Please note that during local detection on HTTP pages, the underlying connection between the webpage and the image host may not be encrypted.</p>
+
+  <h2>10. Changes to This Policy</h2>
+
+  <p>If we update this Privacy Policy, we will revise the "Last Updated" date at the top of this page. If we make significant changes to how data is handled, we will provide notice within the Extension or on the Chrome Web Store listing page as appropriate.</p>
+
+  <h2>11. Contact</h2>
+
+  <p>If you have any questions about this Privacy Policy or wish to submit a request to exercise your rights, please contact the publisher at the email address provided above.</p>
+</body>
+</html>
+"""
+
+with open("privacy_policy_en.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+print("Saved privacy_policy_en.html")
