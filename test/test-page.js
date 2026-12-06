@@ -8,7 +8,7 @@ document.title = t("testTitle", `${appName} テストページ v${manifest.versi
 
 const testPageUrl = chrome.runtime.getURL("test/test.html");
 
-globalThis.ChatGptAiBadgeTestFixtures = Object.freeze({
+globalThis.AiImageBadgeTestFixtures = Object.freeze({
   resultFor({ element, pageUrl }) {
     const currentPage = String(pageUrl || "").split(/[?#]/, 1)[0];
     if (currentPage !== testPageUrl) return null;

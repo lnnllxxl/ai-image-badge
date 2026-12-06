@@ -9,8 +9,9 @@
     urlExcludeList: "",
     showLikely: true,
     showUndetermined: true,
+    debugMode: false,
     usePixelClassifier: true,
-    localModel: "community",
+    localModel: "frontier",
     useGpuAcceleration: false,
     useFrequencyAnalysis: true,
     frequencyAnalysisMode: "fast",
@@ -72,7 +73,7 @@
   }
 
   function testFixtureResult(element, url) {
-    const provider = globalThis.ChatGptAiBadgeTestFixtures;
+    const provider = globalThis.AiImageBadgeTestFixtures;
     if (!provider?.resultFor) return null;
     try {
       return provider.resultFor({ element, url, pageUrl: location.href }) || null;
@@ -82,7 +83,7 @@
   }
 
   function pageAccess() {
-    return globalThis.ChatGptAiUrlRules?.evaluateUrlAccess(location.href, settings) || {
+    return globalThis.AiImageBadgeUrlRules?.evaluateUrlAccess(location.href, settings) || {
       allowed: true,
       reason: "rules-unavailable",
       matchedRule: ""
@@ -151,6 +152,12 @@
       }
       .detail strong { color: #fff; font-weight: 750; }
       .detail p { margin: 4px 0 0; }
+      .detail { max-height: calc(100vh - 16px); overflow-y: auto; overscroll-behavior: contain; }
+      .debug { margin-top: 8px; border-top: 1px solid #64748b; padding-top: 6px; }
+      .detail:has(.debug) { max-width: min(460px, calc(100vw - 16px)); }
+      .debug table { width: 100%; margin: 4px 0; border-collapse: collapse; font: inherit; font-variant-numeric: tabular-nums; }
+      .debug th, .debug td { text-align: start; vertical-align: top; padding: 2px 4px 2px 0; }
+      .debug th:last-child, .debug td:last-child { text-align: end; white-space: nowrap; }
     `;
     overlayRoot.append(style);
     (document.documentElement || document.body).append(overlayHost);
@@ -285,7 +292,7 @@
     createOverlay();
     const button = document.createElement("button");
     button.type = "button";
-    const presentation = globalThis.ChatGptAiBadgePresentation?.getBadgePresentation(result) || {
+    const presentation = globalThis.AiImageBadgePresentation?.getBadgePresentation(result) || {
       kind: result.status === "confirmed" ? "confirmed" : result.status === "likely" ? "likely" : "undetermined",
       text: result.status === "confirmed" ? t("badgeModel", "AI【モデル判定】") : result.status === "likely" ? t("badgeMaybe", "AIかも") : t("badgeNonAi", "非生成かも"),
       method: t("combinedAssessment", "総合判定"),
@@ -346,6 +353,7 @@
       const willOpen = detail.hidden;
       closeOpenDetails();
       detail.hidden = !willOpen;
+      if (willOpen) refreshDebugDetails(detail, result);
       button.setAttribute("aria-expanded", String(willOpen));
       schedulePositionUpdate();
     });
@@ -355,6 +363,33 @@
     overlayRoot.append(button, detail);
     records.set(element, { button, detail, result });
     schedulePositionUpdate();
+  }
+
+  function refreshDebugDetails(detail, result) {
+    detail.querySelector(".debug")?.remove();
+    if (!settings.debugMode) return;
+    const report = globalThis.AiImageBadgePresentation.getDebugReport(result);
+    const section = document.createElement("section");
+    section.className = "debug";
+    const table = document.createElement("table");
+    const caption = table.createCaption();
+    caption.textContent = t("debugMode", "デバッグモード");
+    const heading = table.createTHead().insertRow();
+    for (const title of [t("debugStage", "判定項目"), t("debugValue", "結果・スコア"), t("debugTime", "所要時間"), t("debugFinished", "完了まで")]) {
+      const cell = document.createElement("th");
+      cell.scope = "col";
+      cell.textContent = title;
+      heading.append(cell);
+    }
+    const body = table.createTBody();
+    for (const values of report.rows) {
+      const row = body.insertRow();
+      for (const value of values) row.insertCell().textContent = value;
+    }
+    section.append(table);
+    appendDetailParagraph(section, report.totalTime, t("debugElapsed", "判定開始から完了まで　"));
+    appendDetailParagraph(section, report.note);
+    detail.append(section);
   }
 
   function removeRecord(element) {
@@ -370,9 +405,9 @@
   }
 
   async function inspectPageSourceMetadata(url) {
-    if (!globalThis.ChatGptAiMetadataFallback) return null;
+    if (!globalThis.AiImageBadgeMetadataFallback) return null;
     if (!metadataFallbackCache.has(url)) {
-      metadataFallbackCache.set(url, globalThis.ChatGptAiMetadataFallback.inspectSource(url));
+      metadataFallbackCache.set(url, globalThis.AiImageBadgeMetadataFallback.inspectSource(url));
     }
     return metadataFallbackCache.get(url);
   }
@@ -421,7 +456,9 @@
     element.dataset.aiImageBadgeKey = key;
     removeRecord(element);
 
+    const started = performance.now();
     let pending = sourceCache.get(key);
+    const sharedResult = Boolean(pending);
     if (!pending) {
       pending = testFixture ? Promise.resolve(testFixture) : sendMessage({
         type: "inspect-image",
@@ -440,17 +477,44 @@
     }
 
     let result = await pending;
-    const shouldRetryMetadata = result && !result.c2paDetected && (
+    const shouldRetryMetadata = !testFixture && result && !result.c2paDetected && (
       result.status === "likely" ||
       !result.diagnostic?.fetched ||
       /^(?:blob:|file:)/i.test(url)
     );
     if (shouldRetryMetadata) {
-      result = mergeMetadataResult(result, await inspectPageSourceMetadata(url));
+      const fallbackCached = metadataFallbackCache.has(url);
+      const retryStart = performance.now();
+      const metadata = await inspectPageSourceMetadata(url);
+      const retryEnd = performance.now();
+      result = mergeMetadataResult(result, metadata);
+      const mergeEnd = performance.now();
+      result = {
+        ...result,
+        debug: {
+          ...result.debug,
+          retry: {
+            ms: retryEnd - retryStart,
+            end: performance.timeOrigin + retryEnd,
+            cached: fallbackCached,
+            score: metadata?.confidence ?? null,
+            c2pa: Boolean(metadata?.c2paDetected)
+          },
+          finalTiming: metadata?.c2paDetected
+            ? { ms: mergeEnd - retryEnd, end: performance.timeOrigin + mergeEnd }
+            : null
+        }
+      };
     }
     if (result) {
       result = {
         ...result,
+        debug: {
+          ...result.debug,
+          shared: sharedResult || Boolean(result.fromCache),
+          startedAt: performance.timeOrigin + started,
+          totalMs: performance.now() - started
+        },
         diagnostic: {
           ...(result.diagnostic || {}),
           openAiScheduled: useOpenAiProvenance
@@ -458,14 +522,15 @@
       };
       recordOpenAiLog(url, result);
     }
-    if (!element.isConnected || element.dataset.aiImageBadgeKey !== key || !result || !isPageActive()) {
+    if (element.dataset.aiImageBadgeKey !== key) return;
+    if (!element.isConnected || !result || !isPageActive()) {
       removeRecord(element);
       return;
     }
     inspectedCount += 1;
     if (result.unavailable) unavailableCount += 1;
 
-    const presentation = globalThis.ChatGptAiBadgePresentation?.getBadgePresentation(result);
+    const presentation = globalThis.AiImageBadgePresentation?.getBadgePresentation(result);
     const displayKind = presentation?.kind || (
       result.status === "confirmed" ? "confirmed" : result.status === "likely" ? "likely" : "undetermined"
     );
@@ -570,8 +635,10 @@
       const top = Math.max(6, rect.top + 6);
       record.button.style.left = `${right}px`;
       record.button.style.top = `${top}px`;
-      record.detail.style.left = `${right}px`;
-      record.detail.style.top = `${Math.min(innerHeight - 90, top + 30)}px`;
+      if (!record.detail.hidden) {
+        record.detail.style.left = `${Math.max(right, record.detail.offsetWidth + 6)}px`;
+        record.detail.style.top = `${Math.max(6, Math.min(innerHeight - record.detail.offsetHeight - 6, top + 30))}px`;
+      }
     }
   }
 
@@ -585,9 +652,9 @@
     settings.urlAllowList = String(settings.urlAllowList || "");
     settings.urlExcludeList = String(settings.urlExcludeList || "");
     if (![
-      "community",
       "distilled",
-      "capcheck"
+      "frontier",
+      "detectra-v3"
     ].includes(settings.localModel)) {
       settings.localModel = DEFAULTS.localModel;
     }
@@ -606,7 +673,7 @@
     let likely = 0;
     let undetermined = 0;
     for (const record of records.values()) {
-      const kind = globalThis.ChatGptAiBadgePresentation?.getBadgePresentation(record.result)?.kind ||
+      const kind = globalThis.AiImageBadgePresentation?.getBadgePresentation(record.result)?.kind ||
         (record.result.status === "confirmed" ? "confirmed" : record.result.status === "likely" ? "likely" : "undetermined");
       if (kind === "confirmed") confirmed += 1;
       if (kind === "likely") likely += 1;
@@ -663,6 +730,13 @@
     const apiKeyChanged = areaName === "local" && Boolean(changes.openAiApiKey);
     if (areaName !== "sync" && !apiKeyChanged) return;
     if (areaName === "sync") await loadSettings();
+    if (areaName === "sync" && Object.keys(changes).every((key) => key === "debugMode")) {
+      for (const { detail, result } of records.values()) {
+        if (!detail.hidden) refreshDebugDetails(detail, result);
+      }
+      schedulePositionUpdate();
+      return;
+    }
     sourceCache.clear();
     openAiSourceKeys.clear();
     clearOpenAiLogs();

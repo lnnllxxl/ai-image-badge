@@ -10,7 +10,7 @@
  * the filter the thresholds were fitted against and is not even stable across releases.
  * So the downscale is done here, in explicit code, matching Pillow's bicubic exactly:
  * same support scaling, same coefficient normalisation, same rounding between passes.
- * `tools/compare.py` checks that claim against the Python on real images.
+ * The upstream project's `tools/compare.py` checks that claim against Python on real images.
  *
  * Three views come out of this file:
  *
@@ -19,9 +19,8 @@
  *   squash     whole frame to 384x384, aspect abandoned         — sees the composition
  *
  * Which subset is actually averaged is model/config.json's business, not this file's: all
- * three are exported and the detector runs the ones it is told to. See tools/analyze.py
- * for what each is worth on clean images, and tools/minimax.py for the worst condition,
- * which is the quantity that picked the shipping pair.
+ * three are exported and the detector runs the ones it is told to. The upstream
+ * project's analysis and minimax tools document the measurements behind its view pair.
  */
 
 const CROP = 384;
@@ -166,6 +165,14 @@ function ctxFor(w, h) {
 
 /** shortest edge -> 440 bicubic, centre crop 384. RGB, no alpha. */
 export function viewOfficial(bmp) {
+  return centerView(bmp, cubic, 2.0);
+}
+
+export function viewCenterBilinear(bmp) {
+  return centerView(bmp, bilinear, 1.0);
+}
+
+function centerView(bmp, filter, support) {
   const w = bmp.width, h = bmp.height;
   const sc = RESIZE_SHORT / Math.min(w, h);
   const outW = Math.max(RESIZE_SHORT, pyRound(w * sc));
@@ -178,7 +185,7 @@ export function viewOfficial(bmp) {
     ctx.drawImage(bmp, 0, y0, w, y1 - y0, 0, 0, w, y1 - y0);
     return ctx.getImageData(0, 0, w, y1 - y0).data;
   };
-  return resizeWindow(w, h, outW, outH, cropX, cropY, readRows);
+  return resizeWindow(w, h, outW, outH, cropX, cropY, readRows, CROP, filter, support);
 }
 
 /**
@@ -191,7 +198,7 @@ export function viewOfficial(bmp) {
  * evidence that heavy JPEG and CMS downscaling destroy. At this downsample there are no
  * artefacts left to lose, so the model has to read composition instead, and that turns
  * out to hold up where the crops fall away. It costs one extra forward pass and no extra
- * download. See tools/minimax.py for what it is worth on the worst condition.
+ * download. The upstream project documents its worst-condition measurements.
  */
 export function viewSquash(bmp) {
   const w = bmp.width, h = bmp.height;

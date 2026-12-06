@@ -2,6 +2,8 @@
 
 Chromeで表示中の画像を確認し、画像来歴情報、端末内画像モデル、任意のOpenAI Content Provenance APIを使って判定理由付きバッジを表示する一般配布版Chrome拡張機能です。
 
+バージョンごとの変更は [変更履歴](CHANGELOG.md) を参照してください。
+
 バッジ表示：
 
 - AI【SynthID】
@@ -12,9 +14,15 @@ Chromeで表示中の画像を確認し、画像来歴情報、端末内画像�
 
 通常のモデル判定、C2PA・メタデータ解析、周波数・ノイズ解析は端末内で実行します。OpenAIによるSynthID検証は任意・既定オフで、利用者自身のAPIキーを設定した場合だけ画像をOpenAI APIへ送信します。
 
+## ローカル判定モデル
+
+ポップアップの「ローカル判定モデル」で、Community Forensics Frontier、Detectra v3、Distilled ViT Q4から選択できます。初期設定はCommunity Forensics Frontierです。選択すると設定が自動保存され、開いているページの画像を再判定します。
+
+以前にCommunity Forensics ViTまたはCapCheck ViT-Base Q4を選んでいた場合は、Community Forensics Frontierで判定します。
+
 ## インストール
 
-1. GitHub Releasesから `ai-image-badge-release-v0.13.9.zip` を取得して展開します。
+1. GitHub Releasesから `ai-image-badge-release-v0.14.8.zip` を取得して展開します。
 2. Chromeで `chrome://extensions` を開きます。
 3. 「デベロッパーモード」を有効にします。
 4. 「パッケージ化されていない拡張機能を読み込む」から展開フォルダーを選択します。
@@ -64,7 +72,7 @@ OpenAI APIなどの第三者サービスを利用する場合、その利用規�
 
 ## ライセンス
 
-本プロジェクトは [MIT License](LICENSE) で公開します。同梱する第三者コンポーネントの条件は `THIRD_PARTY_NOTICES.md` と `third_party/` を確認してください。
+本プロジェクトは [MIT License](LICENSE) で公開します。同梱するライセンス本文は [第三者通知](THIRD_PARTY_NOTICES.md) と [third_party フォルダー](third_party/) から確認できます。
 
 セキュリティ上の問題は、公開Issueではなく [`SECURITY.md`](SECURITY.md) の手順に従って非公開で報告してください。
 

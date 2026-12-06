@@ -5,7 +5,7 @@ const t = (key, fallback, substitutions) => globalThis.AiImageBadgeI18n?.t(key, 
  * agentatwork/local-ai-image-detector (MIT). See third_party notices.
  */
 import * as ort from "../vendor/ort.bundle.min.mjs";
-import { CROP, toCHW, viewNative, viewOfficial, viewSquash, viewViTResize } from "./preprocess.js";
+import { CROP, toCHW, viewCenterBilinear, viewNative, viewOfficial, viewSquash, viewViTResize } from "./preprocess.js";
 
 ort.env.wasm.wasmPaths = chrome.runtime.getURL("vendor/");
 ort.env.wasm.numThreads = Math.min(4, navigator.hardwareConcurrency || 1);
@@ -22,6 +22,7 @@ const weightsCache = new Map();
 let registryPromise = null;
 
 const COMMUNITY_VIEWS = {
+  "center-bilinear": viewCenterBilinear,
   official: viewOfficial,
   native: viewNative,
   squash: viewSquash
@@ -114,7 +115,7 @@ async function createConfiguredSession(id, config, provider) {
   return createSessionFromFile(id, config.weights, provider);
 }
 
-export async function modelStatus(modelId = "community", useGpuAcceleration = false) {
+export async function modelStatus(modelId, useGpuAcceleration = false) {
   const { id, config } = await resolveModel(modelId);
   const gpuRequested = Boolean(useGpuAcceleration);
   const preferenceMatches = sessionPreferences.get(id) === gpuRequested;
@@ -134,7 +135,7 @@ export async function modelStatus(modelId = "community", useGpuAcceleration = fa
   };
 }
 
-export async function loadModel(modelId = "community", useGpuAcceleration = false) {
+export async function loadModel(modelId, useGpuAcceleration = false) {
   const { id, config } = await resolveModel(modelId);
   const gpuRequested = Boolean(useGpuAcceleration);
   if (sessions.has(id) && sessionPreferences.get(id) === gpuRequested) return sessions.get(id);
@@ -231,7 +232,7 @@ async function scoreViews(bitmap, config, session) {
   return viewScores;
 }
 
-export async function scoreBitmap(bitmap, modelId = "community", useGpuAcceleration = false) {
+export async function scoreBitmap(bitmap, modelId, useGpuAcceleration = false) {
   const { id, config } = await resolveModel(modelId);
   const gpuRequested = Boolean(useGpuAcceleration);
   let session = await loadModel(id, gpuRequested);

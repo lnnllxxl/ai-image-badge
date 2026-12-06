@@ -165,20 +165,50 @@ function render(stats, context = {}) {
   }
 }
 
+let modelStatusRequest = 0;
+const modelSelect = document.querySelector("#local-model");
+const modelError = document.querySelector("#model-error");
+let savedModel = "frontier";
+
+function normalizeModelSelection(value) {
+  return Array.from(modelSelect.options).some((option) => option.value === value)
+    ? value
+    : "frontier";
+}
+
+function setModelSelection(value) {
+  modelSelect.value = normalizeModelSelection(value);
+  savedModel = modelSelect.value;
+}
+
+async function loadModelSelection() {
+  try {
+    const { localModel } = await chrome.storage.sync.get({ localModel: "frontier" });
+    setModelSelection(localModel);
+    modelError.hidden = true;
+    modelSelect.disabled = false;
+  } catch {
+    modelError.textContent = t("modelSettingsLoadError", "モデル設定を読み込めませんでした。ポップアップを開き直してください。");
+    modelError.hidden = false;
+  }
+}
+
 async function renderModelStatus() {
+  const request = ++modelStatusRequest;
   const note = document.querySelector("#model-note");
   try {
     const thresholds = await chrome.storage.sync.get({
-      localModel: "community",
+      localModel: "frontier",
       useGpuAcceleration: false,
       localLikelyThreshold: 50,
       localConfirmedThreshold: 90
     });
     const status = await chrome.runtime.sendMessage({
       type: "get-model-status",
-      localModel: thresholds.localModel,
+      localModel: normalizeModelSelection(thresholds.localModel),
       useGpuAcceleration: thresholds.useGpuAcceleration
     });
+    if (request !== modelStatusRequest) return;
     const thresholdText = t("thresholdSummary", `AIかも ${thresholds.localLikelyThreshold}%／AI判定 ${thresholds.localConfirmedThreshold}%`, [thresholds.localLikelyThreshold, thresholds.localConfirmedThreshold]);
     const modelText = status?.label || t("selectedModel", "選択モデル");
     if (status?.ready) {
@@ -194,9 +224,31 @@ async function renderModelStatus() {
       note.textContent = t("modelLoadFirst", `${modelText}: 初回に読み込み（${preferredBackend}、${thresholdText}）`, [modelText, preferredBackend, thresholdText]);
     }
   } catch {
+    if (request !== modelStatusRequest) return;
     note.textContent = t("modelStatusFailed", "ローカル画像モデル: 状態を取得できませんでした");
   }
 }
+
+modelSelect.addEventListener("change", async () => {
+  const localModel = modelSelect.value;
+  modelSelect.disabled = true;
+  modelError.hidden = true;
+  try {
+    await chrome.storage.sync.set({ localModel });
+  } catch {
+    try {
+      const current = await chrome.storage.sync.get({ localModel: "frontier" });
+      setModelSelection(current.localModel);
+    } catch {
+      setModelSelection(savedModel);
+    }
+    modelError.textContent = t("modelSettingsSaveError", "モデル設定を保存できませんでした。もう一度お試しください。");
+    modelError.hidden = false;
+  } finally {
+    modelSelect.disabled = false;
+    void renderModelStatus();
+  }
+});
 
 document.querySelector("#rescan").addEventListener("click", async () => {
   const button = document.querySelector("#rescan");
@@ -236,6 +288,15 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "sync" && changes.enabled) {
     renderPower(changes.enabled.newValue);
   }
+  if (areaName === "sync" && changes.localModel) {
+    setModelSelection(changes.localModel.newValue || "frontier");
+  }
+  if (areaName === "sync" && (
+    changes.localModel || changes.useGpuAcceleration ||
+    changes.localLikelyThreshold || changes.localConfirmedThreshold
+  )) {
+    void renderModelStatus();
+  }
 });
 
 const manifest = chrome.runtime.getManifest();
@@ -249,4 +310,5 @@ if (manifest.options_page && manifest.options_page !== "options/options.html") {
 
 void chrome.storage.sync.get({ enabled: true }).then(({ enabled }) => renderPower(enabled));
 void connectToActivePage().then((connection) => render(connection.stats, connection));
+void loadModelSelection();
 void renderModelStatus();

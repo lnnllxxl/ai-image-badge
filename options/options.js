@@ -6,8 +6,8 @@ const DEFAULTS = {
   urlExcludeList: "",
   showLikely: true,
   showUndetermined: true,
+  debugMode: false,
   usePixelClassifier: true,
-  localModel: "community",
   useGpuAcceleration: false,
   useFrequencyAnalysis: true,
   frequencyAnalysisMode: "fast",
@@ -27,8 +27,6 @@ const openAiConsentCheckbox = document.querySelector("#openai-consent-checkbox")
 const openAiConsentAccept = document.querySelector("#openai-consent-accept");
 const openAiConsentError = document.querySelector("#openai-consent-error");
 let openAiConsentAccepted = false;
-const BUILTIN_LOCAL_MODELS = ["community", "distilled", "capcheck"];
-const availableLocalModels = new Set(BUILTIN_LOCAL_MODELS);
 const FREQUENCY_ANALYSIS_MODES = new Set(["fast", "standard", "detailed"]);
 const manifest = chrome.runtime.getManifest();
 const appName = t("extensionName", "AI IMAGE BADGE");
@@ -58,9 +56,6 @@ function normalizeSettings(values) {
     likely,
     clampThreshold(values.localConfirmedThreshold, DEFAULTS.localConfirmedThreshold)
   );
-  const localModel = availableLocalModels.has(values.localModel)
-    ? values.localModel
-    : DEFAULTS.localModel;
   const frequencyAnalysisMode = FREQUENCY_ANALYSIS_MODES.has(values.frequencyAnalysisMode)
     ? values.frequencyAnalysisMode
     : DEFAULTS.frequencyAnalysisMode;
@@ -68,7 +63,6 @@ function normalizeSettings(values) {
     ...values,
     urlAllowList: normalizeRuleList(values.urlAllowList),
     urlExcludeList: normalizeRuleList(values.urlExcludeList),
-    localModel,
     frequencyAnalysisMode,
     localLikelyThreshold: likely,
     localConfirmedThreshold: confirmed
@@ -107,8 +101,8 @@ function read() {
     urlExcludeList: form.elements.urlExcludeList.value,
     showLikely: form.elements.showLikely.checked,
     showUndetermined: form.elements.showUndetermined.checked,
+    debugMode: form.elements.debugMode.checked,
     usePixelClassifier: form.elements.usePixelClassifier.checked,
-    localModel: form.elements.localModel.value,
     useGpuAcceleration: form.elements.useGpuAcceleration.checked,
     useFrequencyAnalysis: form.elements.useFrequencyAnalysis.checked,
     frequencyAnalysisMode: form.elements.frequencyAnalysisMode.value,

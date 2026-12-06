@@ -1,6 +1,6 @@
 # GitHub公開手順
 
-このフォルダーは **AI IMAGE BADGE v0.13.9** の公開用ソースです。APIキー、学習画像、教育ラベル、仮想環境、依存パッケージ、作業キャッシュ、過去の配布物は含めません。
+このフォルダーは **AI IMAGE BADGE v0.14.8** の公開用ソースです。APIキー、学習画像、教育ラベル、仮想環境、依存パッケージ、作業キャッシュ、過去の配布物は含めません。
 
 ## ライセンス
 
@@ -10,9 +10,9 @@
 
 次の実行時モデルは拡張機能の動作に必要です。
 
-- `model/model.onnx`
 - `model/distilled-vit-q4.onnx`
-- `model/capcheck-vit-q4.onnx`
+- `model/frontier-fp16.onnx`
+- `model/detectra-v3-fp16.onnx`
 
 `.gitattributes` で `model/*.onnx` をGit LFS対象にしています。GitHubへブラウザーから直接アップロードせず、Git LFSを導入したGitまたはGitHub Desktopを使用してください。clone側も事前に `git lfs install` を実行する必要があります。取得後、3つのONNXが小さなポインターファイルではなくモデル実体であることを確認します。
 
@@ -26,7 +26,7 @@ git init -b main
 git add .
 git lfs ls-files
 git status
-git commit -m "Release v0.13.9"
+git commit -m "Release v0.14.8"
 git remote add origin https://github.com/OWNER/REPOSITORY.git
 git push -u origin main
 ```
@@ -51,7 +51,7 @@ Claudeによる静的レビューのレポートと、パッケージ構成を�
 
 一般利用者には、GitHub Releasesへ次の一般版ZIPだけを添付します。管理者版、教育UI、学習ツール、管理者用ソースはGitHub公開対象に含めません。
 
-- `ai-image-badge-release-v0.13.9.zip`
+- `ai-image-badge-release-v0.14.8.zip`
 
 GitHub公開セットの `02_GITHUB_RELEASE_ASSETS` に、一般版ZIPとSHA-256一覧をまとめます。GitHubのリポジトリ本体ではなく、リポジトリ画面の **Releases** から新しいリリースを作り、一般版ZIPだけを添付してください。
 

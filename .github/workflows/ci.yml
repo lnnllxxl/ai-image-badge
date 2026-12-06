@@ -28,9 +28,9 @@ jobs:
         shell: bash
         run: |
           git lfs ls-files
-          test "$(wc -c < model/model.onnx)" -gt 1000000
           test "$(wc -c < model/distilled-vit-q4.onnx)" -gt 1000000
-          test "$(wc -c < model/capcheck-vit-q4.onnx)" -gt 1000000
+          test "$(wc -c < model/frontier-fp16.onnx)" -gt 1000000
+          test "$(wc -c < model/detectra-v3-fp16.onnx)" -gt 1000000
 
       - name: Check JavaScript syntax
         run: npm run check

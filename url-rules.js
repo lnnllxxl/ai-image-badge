@@ -90,7 +90,7 @@
       : { allowed: false, reason: "not-in-allow-list", matchedRule: "" };
   }
 
-  globalThis.ChatGptAiUrlRules = Object.freeze({
+  globalThis.AiImageBadgeUrlRules = Object.freeze({
     evaluateUrlAccess,
     matchesRule,
     rulesFromText

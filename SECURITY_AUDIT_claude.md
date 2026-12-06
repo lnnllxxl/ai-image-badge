@@ -1,74 +1,100 @@
-# セキュリティ監査レポート — AI IMAGE BADGE
+# AI IMAGE BADGE v0.14.8 セキュリティ監査
 
-- **対象**: AI IMAGE BADGE（Chrome拡張機能, Manifest V3）release版
-- **監査バージョン**: v0.12.0
-- **監査方法**: 全ソースファイルの静的レビュー（手動読解＋パターン検索）。同梱バイナリ（`.onnx` / `.wasm`）はファイルヘッダーによる形式検証を実施。
-- **監査観点**: 外部への不審なデータ送信／シェル・子プロセス実行／eval等の動的コード実行／難読化／機密情報アクセス／永続化／破壊的操作／危険な依存関係／インジェクション／目的外処理
+2026-12-05
 
-## 総合結論
+## 結論
 
-**重大な脆弱性・マルウェア的挙動は検出されませんでした。** 総合的な危険度は **低** です。
+マルウェア的な挙動（不審な外部送信、難読化、動的コード実行、認証情報の窃取、永続化、ファイル削除）は見つかりませんでした。外部送信先は、ユーザーが明示的に同意しAPIキーを設定した場合の `api.openai.com` のみです。
 
-- 開発者独自のサーバーへ画像や閲覧情報を送信する処理は存在しません。
-- ページ上の画像判定（メタデータ解析・ローカルAIモデル推論・周波数解析・ページ文脈解析）はすべて端末内で完結します。
-- 唯一の外部通信は、ユーザーが任意で有効化する **OpenAI公式 Content Provenance API** 連携のみで、送信にはユーザー自身が入力したAPIキーを使用します（詳細は指摘1）。
-- `eval` / `new Function` 等の動的コード実行、シェル・子プロセス実行、難読化、Cookie・パスワード・SSH鍵などの不正取得、永続化機構の悪用、破壊的なファイル操作は確認されませんでした。
-- APIキーの保存領域は拡張機能の信頼済みコンテキストのみに限定されており、全Webページに注入されるコンテンツスクリプトからは読み取れない設計になっています（詳細は「権限とデータ保護の設計」参照）。
-- 判定結果のポップアップには「本判定は参考情報です。画像の真贋、著作権、制作者や掲載者への評価を確定するものではありません。」という注意書きが常に表示されます。
+v0.14.8 の変更は、使われなくなった2モデルを配布物から外したことだけです。JavaScript・HTML・manifest の権限は v0.14.7 と1バイトも変わっていません。そのため **前回の指摘3（未使用モデルの同梱）は解消** しましたが、**指摘1（中）と指摘2（低）は未修正のまま** です。新たな問題は見つかりませんでした。
 
----
+監査方法：zipを空の隔離ディレクトリに展開し、コードは一切実行せず静的に読みました。v0.14.7 と全ファイルを差分比較し、変更箇所はすべて目視で確認しました。同梱の `vendor/`（ONNX Runtime Web 1.23.0）は、以前 npm 公式パッケージと一致を確認したファイルと SHA-256 が同一です。残る3モデルの SHA-256 も `third_party/MODEL_PROVENANCE.md` の記載と一致しました。
 
-## 指摘事項
+## v0.14.7 からの変更点
 
-### 指摘1（情報提供・ユーザー周知目的）: OpenAI Content Provenance APIへの画像アップロード
+| 区分 | 内容 | セキュリティ上の影響 |
+| --- | --- | --- |
+| モデルの削除 | `model/model.onnx`（Community Forensics ViT、84MB）と `model/capcheck-vit-q4.onnx`（55MB）を削除し、`model/config.json` から `community`・`capcheck` の定義を削除 | 改善。未使用データがなくなり、配布サイズも約139MB減少 |
+| ライセンス表記 | `THIRD_PARTY_NOTICES.md`・`third_party/MODEL_PROVENANCE.md` から削除モデルの記載を削除。Apache-2.0 本文のファイル名を `capcheck-Apache-2.0-LICENSE.txt` から `apache-2.0-LICENSE.txt` に変更（中身は同一。ONNX Runtime 内の TensorFlow.js 由来コード用に残置） | なし |
+| 変更履歴 | `CHANGELOG.md` を新規追加（説明文書のみ） | なし |
+| その他 | `manifest.json` はバージョン番号のみ変更。JavaScript と HTML は変更なし | なし |
 
-- **該当ファイル**: `openai-provenance.js`、`background.js`（`analyzeOpenAiProvenance` / `fetchImageForOpenAi`）
-- **概要**: 設定で「OpenAI SynthID検証を使う」を有効にした場合のみ、表示中の画像ファイルが `POST https://api.openai.com/v1/content_provenance_checks` へ送信されます。送信先はOpenAIの公式ドメインで、開発者独自のサーバーは経由しません。
-  - この機能は**既定で無効**です。
-  - 送信にはユーザーが `options` 画面で入力した自分自身のAPIキーを使用します（`chrome.storage.local` に保存、Chrome同期の対象外）。
-  - 画像取得時は閲覧セッションのCookieや認証済みキャッシュを使用しません（`credentials: "omit"`, `cache: "no-store"`）。ログインが必要な非公開画像は取得できず、OpenAIへは送信されません。
-  - ページURL・alt説明文・閲覧履歴はOpenAI APIへ送信されません。
-  - 拡張機能に同梱のテストページ（`test/test.html`）にある「SynthID」デモ画像はクリック操作の確認専用の模擬表示で、実際にOpenAI APIを呼び出すことはありません。
-- **評価**: 脆弱性ではなく、開示された仕様どおりの挙動です。ただし「画像ファイルが外部（OpenAI）へ送信されうる」こと自体は利用者が把握しておくべき重要な情報のため、本レポートに明記します。
-- **利用上の注意（拡張機能の設定画面にも同様の案内があります）**:
-  - この拡張専用のOpenAI APIキー・プロジェクトを作成し、利用上限を低めに設定することを推奨します。
-  - 拡張機能のストレージは端末上で暗号化されません。APIキーを設定した状態のChromeプロフィールや拡張機能ファイル一式を、信頼できない端末や第三者と共有しないでください。
+## 前回指摘の修正状況
 
----
+| 指摘 | 状況 |
+| --- | --- |
+| 指摘1（中）：画像取得が Cookie 付き（`credentials: "include"`） | **未修正**。`background.js` 109〜115行目 |
+| 指摘2（低）：OpenAI検証の1ページあたり上限がページ側から迂回できる | **未修正**。`content/content.js` 446〜452行目、757〜767行目 |
+| 指摘3（情報）：選択できない2モデルが同梱されたまま | **解消**。ファイルと設定の両方から削除済み |
 
-## 権限とデータ保護の設計
+## 指摘事項（継続中）
 
-| 権限 / 設定 | 用途 | 評価 |
-|---|---|---|
-| `scripting` | 拡張読み込み前から開いていたタブへコンテンツスクリプトを注入 | 注入対象は拡張機能自身のmanifestに宣言済みのファイルのみ（`chrome.runtime.getManifest().content_scripts`から動的に取得）。リモートコードの注入なし |
-| `storage` | 設定・APIキーの保存 | 必要最小限 |
-| `offscreen` | 全タブで1つのローカルAI画像モデルを共有実行するためのオフスクリーンドキュメント | 端末内処理専用、外部送信なし |
-| `host_permissions`（`http://*/*`, `https://*/*`） | 全ページで画像バッジ表示・画像先頭部分の端末内解析を行うため | 機能上必要な範囲。取得した画像データが本体を離れるのはOpenAI連携を有効化した場合のみ（指摘1） |
-| `chrome.storage.local` の `TRUSTED_CONTEXTS` 制限 | APIキーを含むローカル保存領域を、拡張機能自身のページとService Workerのみに限定し、全Webページに注入されるコンテンツスクリプトからのアクセスを遮断 | 多層防御として有効。コンテンツスクリプト側にAPIキーを扱うコードは存在しないが、実行環境レベルでも読み取りを禁止している |
+### 指摘1：画像取得がCookie付きで行われ、ページから任意URLへの認証付きリクエストを誘発できる
 
-コンテンツスクリプト（`content/content.js` ほか）は各ページの独立した実行コンテキスト（ISOLATED world）で動作しており、訪問先のWebページ自身のJavaScriptから拡張機能の内部状態を書き換えることはできません。また、`activeTab`権限は要求しておらず、要求する権限は上記4項目に限定されています。
+- **ファイル／行**：`background.js` 109〜115行目（`fetchOnce` の `credentials: "include"`）。呼び出し元は `background.js` 465〜497行目のメッセージ受信、送信元は `content/content.js` 463〜475行目
+- **危険度**：中
+- **理由**：コンテンツスクリプトは全サイト・全フレームで動き、ページ内の `<img>` の `src` をそのまま Service Worker に渡します。Service Worker は全ホストの権限を持つため、CORS を受けずにその URL をユーザーの Cookie 付きで取得します。悪意あるページが社内システムなどを指す `<img>` を置くと、ページ自身ではできない「ログイン状態での GET リクエスト」を拡張機能に代行させられます（Confused Deputy）。レスポンスはページに返らないためデータ漏えいの実害は限定的ですが、GET で状態が変わる API に対しては CSRF の踏み台になり得ます。
+- **修正例**：
 
----
+```js
+// background.js fetchOnce
+const response = await fetch(url, {
+  cache: "force-cache",
+  credentials: "omit",   // "include" から変更
+  redirect: "follow",
+  headers,
+  signal: controller.signal
+});
+```
 
-## カテゴリ別チェック結果
+認証が必要な画像は、ページと同じオリジン制約で動く既存の `content/metadata-fallback.js` にまかせられます。プライベートIPや `localhost` 宛ての URL を `isAllowedImageUrl`（55行目）で拒否するとより安全です。
 
-| # | 観点 | 結果 |
-|---|---|---|
-| 1 | 外部への不審なデータ送信 | 開発者サーバーへの送信なし。外部送信はOpenAI公式APIのみで、指摘1のとおりオプトイン・開示済み |
-| 2 | シェル・PowerShell・子プロセス実行 | 該当なし |
-| 3 | eval・動的コード実行 | 検出なし。CSPの`'wasm-unsafe-eval'`は、同梱のONNX Runtime（WebAssembly）を動作させるための標準的な設定であり、`script-src 'self'`と併用されているため外部スクリプトの実行は許可されていない |
-| 4 | Base64・文字列連結による難読化 | 検出なし。全ファイルが可読なソースコードで構成されている |
-| 5 | Cookie・パスワード・APIキー・SSH鍵へのアクセス | `chrome.cookies`権限は未使用。OpenAI APIキーはユーザー自身の入力を`chrome.storage.local`（`TRUSTED_CONTEXTS`）へ保存するのみで、ハードコードされた鍵・トークンは検出されず |
-| 6 | スタートアップ・レジストリ・cron等への永続化 | 該当なし。使用するストレージは`chrome.storage`（設定保存用）のみで、Manifest V3の想定範囲内 |
-| 7 | 不要なファイル削除・権限変更 | 該当なし |
-| 8 | 危険な依存パッケージ・インストールスクリプト | 該当なし。依存パッケージは`onnxruntime-web`（Microsoft公式）のみ。同梱の`.onnx`/`.wasm`ファイルはヘッダー検証により正規フォーマットであることを確認済み |
-| 9 | SQLインジェクション・XSS・コマンドインジェクション | 該当なし。バッジ詳細のUIは`textContent`/`createElement`によるDOM構築で、HTML文字列の組み立てを行っていない（`innerHTML`は不使用） |
-| 10 | プログラムの目的と一致しない処理 | 該当なし。実装内容（メタデータ解析、ローカルAIモデル推論、周波数解析、ページ文脈解析、任意のOpenAI公式来歴検証、バッジ表示、同梱テストページでの動作確認）は説明文と一致している |
+### 指摘2：OpenAI検証の「1ページあたり上限」がページ側から迂回でき、APIキーの課金を消費させられる
 
----
+- **ファイル／行**：`content/content.js` 446〜452行目（上限判定）、757〜767行目（`checkPageUrl` が URL 変化のたびにカウンタをクリア）、`background.js` 295〜331行目（バックグラウンド側に上限なし）
+- **危険度**：低（OpenAI連携を有効にしたユーザーのみ影響）
+- **理由**：上限はコンテンツスクリプト内のカウンタで管理され、`#hash` の変更や `history.pushState` で `location.href` が変わるたびにリセットされます。iframe ごとにも別カウントです。悪意あるページがハッシュ変更と画像差し替えを繰り返すと、ユーザーの API キーで OpenAI API を際限なく呼ばせられます。送信されるのは公開画像で Cookie も付かない（`background.js` 239行目）ため、情報漏えいではなく課金消費の問題です。
+- **修正例**：上限を Service Worker 側で、オリジン単位・時間単位に持つ。
 
-## まとめ
+```js
+// background.js
+const openAiBudget = new Map(); // origin -> { count, resetAt }
+function takeOpenAiBudget(pageUrl, limit = 20, windowMs = 10 * 60_000) {
+  const origin = new URL(pageUrl).origin;
+  const now = Date.now();
+  const entry = openAiBudget.get(origin);
+  if (!entry || entry.resetAt < now) {
+    openAiBudget.set(origin, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= limit) return false;
+  entry.count += 1;
+  return true;
+}
+// analyzeOpenAiProvenance の冒頭で sender.tab.url を渡して判定し、
+// false なら { checked: false, error: "rate-limited" } を返す
+```
 
-現バージョンにおいて、修正を要する脆弱性は確認されませんでした。利用者に把握しておいていただきたいのは指摘1（OpenAI連携を有効化した場合の画像送信）のみであり、これは既定で無効かつ利用者自身の判断で有効化する機能です。APIキーの保存領域を信頼済みコンテキストに限定する、判定結果に免責文言を明示するなど、データ保護・利用者への説明責任の両面で妥当な設計となっています。
+## 参考情報（問題ではないが記録しておく点）
 
-*本レポートは公開されたソースコードの静的レビューに基づくものであり、実行時の動的解析やサプライチェーン全体の検証（依存パッケージの改ざん有無等）は範囲外です。*
+- **広いホスト権限**（`manifest.json` 11〜14行目、42〜56行目）：全サイト・全フレームへの注入は「ページの画像にバッジを出す」目的上必要で、妥当です。
+- **APIキーの平文保存**（`options/options.js` 177〜180行目）：`chrome.storage.local` に平文保存ですが、`background.js` 15行目でコンテンツスクリプトからは読めない設定にしてあり、UI でもその旨が明示されています。
+- **ONNX Runtime 内の `new Function`**（`vendor/ort.bundle.min.mjs` 11行目、`vendor/ort-wasm-simd-threaded.jsep.mjs` 58行目）：Microsoft 公式ビルド由来で npm 配布物とハッシュが一致します。CSP に `unsafe-eval` がないため実行もされません。
+- **残存する `community` 前処理コード**（`ml/model-detector.js` 55行目）：削除モデル名ではなく前処理方式の名前で、Frontier と Detectra v3 が使っています（`model/config.json` 35・64行目）。不要コードではありません。
+
+## 10項目の確認結果
+
+| # | 項目 | 結果 |
+| --- | --- | --- |
+| 1 | 外部への不審なデータ送信 | 問題なし。外部送信は同意済み時の `api.openai.com` のみ（画像1枚、Cookieなし）。解析・テレメトリ送信はなし。ただし指摘1・2を参照 |
+| 2 | シェル・PowerShell・子プロセス | 該当なし（`nativeMessaging` 権限なし） |
+| 3 | eval・exec等の動的コード実行 | 自作コードになし。CSP は `script-src 'self' 'wasm-unsafe-eval'` でリモートスクリプト不可。`chrome.scripting.executeScript` は自前の同梱ファイルのみ注入（`popup/popup.js` 45〜48行目） |
+| 4 | Base64・文字列連結による難読化 | なし。`atob`/`btoa` 不使用。`detector.js` 147行目の `String.fromCharCode` は PNG チャンク名の解析で正当 |
+| 5 | Cookie・パスワード・APIキー・SSH鍵 | `chrome.cookies` 権限・`document.cookie` 参照なし。ファイルシステムにはアクセスしない。扱うのはユーザー自身が入力した OpenAI API キーのみ |
+| 6 | 永続化（スタートアップ・レジストリ・cron） | 該当なし。`alarms` などの権限もなし |
+| 7 | 不要なファイル削除・権限変更 | なし。削除は設定画面の「初期化」ボタンで自身の設定を消すのみ（`options/options.js` 186〜190行目） |
+| 8 | 危険な依存パッケージ・インストールスクリプト | `package.json`・インストールスクリプトなし。同梱ライブラリは ONNX Runtime Web 1.23.0 のみで公式配布物と一致（変更なし） |
+| 9 | SQLi・XSS・コマンドインジェクション | `innerHTML` などの HTML シンクは不使用で、表示はすべて `textContent`／`append(文字列)`。バッジは閉じた Shadow DOM 内。SQL やコマンド実行はなし。URL ルールの正規表現も `escapeRegExp` 済み（`url-rules.js`） |
+| 10 | 目的と一致しない処理 | なし。履歴・ダウンロード・`webRequest` などの目的外 API は不使用。権限は `scripting`・`storage`・`offscreen` の3つで前回と同一 |
+
+ほかに問題がないと確認した点：Service Worker のメッセージ受信は `sender.id` を検証しています（`background.js` 466行目）。テスト用の偽判定フック（`test/test-page.js`）は拡張機能のテストページ URL に限定されています。オフスクリーン文書での画像取得は Cookie なしです（`ml/offscreen.js` 11〜14行目）。

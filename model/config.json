@@ -1,36 +1,6 @@
 {
-  "default_model": "community",
+  "default_model": "frontier",
   "models": {
-    "community": {
-      "label": "Community Forensics ViT",
-      "model_id": "buildborderless/CommunityForensics-DeepfakeDet-ViT@ac6ee457bea9",
-      "weights": "model.onnx",
-      "input_size": 384,
-      "preprocess": "community",
-      "image_mean": [
-        0.48145466,
-        0.4578275,
-        0.40821073
-      ],
-      "image_std": [
-        0.26862954,
-        0.26130258,
-        0.27577711
-      ],
-      "views": [
-        "native",
-        "squash"
-      ],
-      "output": {
-        "type": "binary-logit"
-      },
-      "calibration": {
-        "a": 0.464414,
-        "b": 3.2143
-      },
-      "threshold": 0.5,
-      "source": "https://huggingface.co/buildborderless/CommunityForensics-DeepfakeDet-ViT"
-    },
     "distilled": {
       "label": "Distilled ViT Q4",
       "model_id": "onnx-community/ai-image-detect-distilled-ONNX@7f067e23521e",
@@ -57,31 +27,59 @@
       "threshold": 0.5,
       "source": "https://huggingface.co/onnx-community/ai-image-detect-distilled-ONNX"
     },
-    "capcheck": {
-      "label": "CapCheck ViT-Base Q4",
-      "model_id": "onnx-community/ai-image-detection-ONNX@e3cfe99f2841",
-      "weights": "capcheck-vit-q4.onnx",
-      "input_size": 224,
-      "preprocess": "vit-bilinear",
+    "frontier": {
+      "label": "Community Forensics Frontier",
+      "model_id": "Thermostatic/community-forensics-frontier-detector-2026-08@16db135220b3",
+      "weights": "frontier-fp16.onnx",
+      "input_size": 384,
+      "preprocess": "community",
       "image_mean": [
-        0.5,
-        0.5,
-        0.5
+        0.485,
+        0.456,
+        0.406
       ],
       "image_std": [
-        0.5,
-        0.5,
-        0.5
+        0.229,
+        0.224,
+        0.225
       ],
       "views": [
-        "resize"
+        "center-bilinear"
       ],
       "output": {
-        "type": "softmax",
-        "ai_index": 1
+        "type": "binary-logit"
       },
-      "threshold": 0.5,
-      "source": "https://huggingface.co/onnx-community/ai-image-detection-ONNX"
+      "calibration": {
+        "a": 1,
+        "b": -0.7403357915937764
+      },
+      "threshold": 0.65,
+      "source": "https://huggingface.co/Thermostatic/community-forensics-frontier-detector-2026-08"
+    },
+    "detectra-v3": {
+      "label": "Detectra v3",
+      "model_id": "TensorFold/detectra-v1@d8709d3c39aa",
+      "weights": "detectra-v3-fp16.onnx",
+      "input_size": 384,
+      "preprocess": "community",
+      "image_mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "image_std": [
+        0.229,
+        0.224,
+        0.225
+      ],
+      "views": [
+        "center-bilinear"
+      ],
+      "output": {
+        "type": "binary-logit"
+      },
+      "threshold": 0.65,
+      "source": "https://huggingface.co/TensorFold/detectra-v1"
     }
   }
 }

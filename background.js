@@ -8,6 +8,7 @@ import {
 } from "./detector.js";
 import { requestOpenAiProvenance } from "./openai-provenance.js";
 import { normalizeProvenanceImageUrl } from "./provenance-url.js";
+import { finishTiming } from "./ml/timing.js";
 
 // APIキーを含むローカル保存領域は拡張機能自身のページと
 // service workerだけから参照できるようにし、content scriptから分離する。
@@ -25,14 +26,14 @@ const openAiQueue = [];
 let openAiActive = 0;
 let creatingOffscreen = null;
 const LOCAL_MODELS = new Set([
-  "community",
   "distilled",
-  "capcheck"
+  "frontier",
+  "detectra-v3"
 ]);
 const FREQUENCY_ANALYSIS_MODES = new Set(["fast", "standard", "detailed"]);
 
 function normalizeLocalModel(value) {
-  return LOCAL_MODELS.has(value) ? value : "community";
+  return LOCAL_MODELS.has(value) ? value : "frontier";
 }
 
 function normalizeFrequencyAnalysisMode(value) {
@@ -185,15 +186,14 @@ async function analyzeLocalPixels(
   usePixelClassifier,
   useFrequencyAnalysis,
   frequencyAnalysisMode,
-  localConfirmedThreshold,
   localModel,
   useGpuAcceleration
 ) {
   if (!usePixelClassifier && !useFrequencyAnalysis) return null;
   const selectedModel = normalizeLocalModel(localModel);
   const selectedFrequencyMode = normalizeFrequencyAnalysisMode(frequencyAnalysisMode);
-  const key = `${url}\n${usePixelClassifier ? 1 : 0}${useFrequencyAnalysis ? 1 : 0}\nfrequency:${selectedFrequencyMode}:${localConfirmedThreshold}\nmodel:${selectedModel}\ngpu:${useGpuAcceleration ? 1 : 0}`;
-  if (localAnalysisCache.has(key)) return localAnalysisCache.get(key);
+  const key = `${url}\n${usePixelClassifier ? 1 : 0}${useFrequencyAnalysis ? 1 : 0}\nfrequency:${selectedFrequencyMode}\nmodel:${selectedModel}\ngpu:${useGpuAcceleration ? 1 : 0}`;
+  if (localAnalysisCache.has(key)) return { ...localAnalysisCache.get(key), fromCache: true };
   await ensureOffscreen();
   const result = await chrome.runtime.sendMessage({
     target: "offscreen",
@@ -202,7 +202,6 @@ async function analyzeLocalPixels(
     usePixelClassifier,
     useFrequencyAnalysis,
     frequencyAnalysisMode: selectedFrequencyMode,
-    localConfirmedThreshold,
     localModel: selectedModel,
     useGpuAcceleration: Boolean(useGpuAcceleration)
   });
@@ -295,7 +294,7 @@ function enqueueOpenAi(task) {
 
 async function analyzeOpenAiProvenance(url) {
   const provenanceUrl = normalizeProvenanceImageUrl(url);
-  if (openAiProvenanceCache.has(provenanceUrl)) return openAiProvenanceCache.get(provenanceUrl);
+  if (openAiProvenanceCache.has(provenanceUrl)) return { ...openAiProvenanceCache.get(provenanceUrl), fromCache: true };
   const { openAiApiKey = "", openAiConsentAccepted = false } = await chrome.storage.local.get({
     openAiApiKey: "",
     openAiConsentAccepted: false
@@ -337,7 +336,7 @@ async function inspectImage(message) {
     usePixelClassifier = true,
     useFrequencyAnalysis = true,
     frequencyAnalysisMode = "fast",
-    localModel = "community",
+    localModel = "frontier",
     useGpuAcceleration = false,
     useOpenAiProvenance = false,
     localLikelyThreshold = 50,
@@ -351,9 +350,21 @@ async function inspectImage(message) {
     normalizeThresholdPercent(localConfirmedThreshold, 90)
   );
   const cacheKey = `${url}\n${usePixelClassifier ? 1 : 0}${useFrequencyAnalysis ? 1 : 0}${useOpenAiProvenance ? 1 : 0}\nfrequency:${selectedFrequencyMode}\nmodel:${selectedModel}\ngpu:${useGpuAcceleration ? 1 : 0}\nthresholds:${likelyThresholdPercent}:${confirmedThresholdPercent}`;
-  if (resultCache.has(cacheKey)) return resultCache.get(cacheKey);
+  if (resultCache.has(cacheKey)) return { ...resultCache.get(cacheKey), fromCache: true };
 
+  const timings = {};
+  async function measure(stage, task) {
+    const start = performance.now();
+    try {
+      return await task();
+    } finally {
+      timings[stage] = finishTiming(start);
+    }
+  }
+
+  const urlStart = performance.now();
   const urlResult = inspectUrl(url);
+  timings.url = finishTiming(urlStart);
   let byteResult = null;
   let unavailable = false;
   let localAnalysis = null;
@@ -370,21 +381,23 @@ async function inspectImage(message) {
     // 公式来歴検証を先に開始し、メタデータ解析とローカルモデルは並行して進める。
     // 結果の統合ではOpenAI SynthIDが最優先される。
     const [openAiOutcome, metadataOutcome, localOutcome] = await Promise.allSettled([
-      useOpenAiProvenance ? analyzeOpenAiProvenance(url) : Promise.resolve(null),
-      fetchImagePrefix(url),
+      useOpenAiProvenance ? measure("provenance", () => analyzeOpenAiProvenance(url)) : null,
+      measure("metadata", async () => {
+        const payload = await fetchImagePrefix(url);
+        byteResult = await inspectBytes(payload.bytes, { mimeType: payload.mimeType });
+        return payload;
+      }),
       analyzeLocalPixels(
         url,
         usePixelClassifier,
         useFrequencyAnalysis,
         selectedFrequencyMode,
-        confirmedThresholdPercent,
         selectedModel,
         useGpuAcceleration
       )
     ]);
     if (metadataOutcome.status === "fulfilled") {
       const payload = metadataOutcome.value;
-      byteResult = await inspectBytes(payload.bytes, { mimeType: payload.mimeType });
       diagnostic = {
         fetched: true,
         bytesRead: payload.bytesRead,
@@ -419,6 +432,7 @@ async function inspectImage(message) {
     diagnostic.errorCode = "unsupported-url";
   }
 
+  const fusionStart = performance.now();
   const result = {
     ...fuseDetectionResults({
       byteResult,
@@ -433,7 +447,18 @@ async function inspectImage(message) {
     unavailable,
     diagnostic
   };
-  if (!unavailable && !(useOpenAiProvenance && diagnostic.openAiError)) putCache(cacheKey, result);
+  timings.fusion = finishTiming(fusionStart);
+  result.debug = {
+    timings: { ...timings, ...localAnalysis?.timings },
+    urlScore: urlResult?.confidence ?? null,
+    metadataScore: byteResult?.confidence ?? null,
+    metadataC2pa: Boolean(byteResult?.c2paDetected),
+    localCached: Boolean(localAnalysis?.fromCache),
+    provenanceCached: Boolean(openAiProvenance?.fromCache)
+  };
+  if (!unavailable && !diagnostic.localError && !(useOpenAiProvenance && diagnostic.openAiError)) {
+    putCache(cacheKey, result);
+  }
   return result;
 }
 
@@ -480,8 +505,7 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     changes.localModel ||
     changes.useGpuAcceleration ||
     changes.useFrequencyAnalysis ||
-    changes.frequencyAnalysisMode ||
-    changes.localConfirmedThreshold
+    changes.frequencyAnalysisMode
   )) {
     localAnalysisCache.clear();
     resultCache.clear();

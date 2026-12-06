@@ -11,7 +11,7 @@
       case "explicit-metadata":
         return t("generatedMetadata", "生成AIメタデータ");
       case "openai-provenance":
-        return t("officialApi", "OpenAI公式Content Provenance API");
+        return t("officialApi", "OpenAIのContent Provenance API");
       default:
         return localModelName(result);
     }
@@ -55,7 +55,7 @@
       return {
         kind: "confirmed",
         text: t("badgeSynthId", "AI【SynthID】"),
-        method: t("synthIdMethod", "OpenAI SynthID（OpenAI公式Content Provenance API）"),
+        method: t("synthIdMethod", "OpenAI SynthID（OpenAIのContent Provenance API）"),
         heading: c2paDetected
           ? t("synthIdC2paHeading", "AI画像と判定しました（SynthIDと信頼済みC2PAを検出）")
           : t("synthIdHeading", "AI画像と判定しました（SynthIDを検出）")
@@ -67,7 +67,7 @@
         kind: "confirmed",
         text: t("badgeC2pa", "AI【C2PA】"),
         method: openAiProvenance
-          ? t("trustedC2paMethod", "信頼済みC2PA（OpenAI公式Content Provenance API）")
+          ? t("trustedC2paMethod", "信頼済みC2PA（OpenAIのContent Provenance API）")
           : "C2PA / Content Credentials",
         heading: t("c2paHeading", "AI画像と判定しました（C2PAに生成AI由来の記録を検出）")
       };
@@ -100,5 +100,58 @@
     };
   }
 
-  globalThis.ChatGptAiBadgePresentation = Object.freeze({ getBadgePresentation });
+  function getDebugReport(result) {
+    const debug = result.debug || {};
+    const times = debug.timings || {};
+    const analysis = result.analysis || {};
+    const diagnostic = result.diagnostic || {};
+    const demo = Boolean(diagnostic.testFixture);
+    const skipped = t("debugSkipped", "未実行");
+    const failed = t("debugFailed", "取得失敗");
+    const noMatch = t("debugNoMatch", "該当なし");
+    const cached = t("debugCached", "キャッシュ");
+    const detected = t("debugDetected", "検出");
+    const percent = (value) => Number.isFinite(value) ? `${Math.round(value * 1000) / 10}%` : "—";
+    const duration = (ms) => Number.isFinite(ms) ? `${ms.toFixed(1)} ms` : "—";
+    function measuredScore(score, stage) {
+      if (Number.isFinite(score)) return percent(score);
+      return times[stage] ? failed : skipped;
+    }
+    const rows = [];
+    function addRow(label, value, timing, reused = debug.shared) {
+      const hasTime = Number.isFinite(timing?.ms);
+      const elapsed = timing?.end - debug.startedAt;
+      rows.push([
+        label, value,
+        hasTime && reused ? cached : duration(timing?.ms),
+        hasTime && !reused && Number.isFinite(elapsed) ? duration(Math.max(0, elapsed)) : "—"
+      ]);
+    }
+    const urlValue = Number.isFinite(debug.urlScore) ? percent(debug.urlScore) : (times.url ? noMatch : skipped);
+    addRow(t("debugUrl", "配信元URL（参考）"), urlValue, times.url);
+    const metadata = measuredScore(debug.metadataScore, "metadata");
+    addRow(t("debugMetadata", "画像メタデータ"), debug.metadataC2pa ? `C2PA · ${metadata}` : metadata, times.metadata);
+    if (debug.retry) {
+      const retry = debug.retry;
+      addRow(t("debugRetry", "ページ内で再確認"), retry.c2pa ? `C2PA · ${percent(retry.score)}` : t("debugNoEvidence", "追加情報なし"), retry, retry.cached);
+    }
+    let provenance = skipped;
+    if (diagnostic.openAiError) provenance = failed;
+    if (analysis.openAiChecked) provenance = analysis.openAiDetected ? detected : t("debugNotDetected", "未検出");
+    addRow(t("debugProvenance", "OpenAI来歴検証"), provenance, times.provenance, debug.shared || debug.provenanceCached);
+    const localReused = debug.shared || debug.localCached;
+    const prepareFailed = diagnostic.localError && !times.frequency && !times.model;
+    addRow(t("debugPrepare", "画像取得・デコード"), times.prepare ? (prepareFailed ? failed : t("debugDone", "完了")) : skipped, times.prepare, localReused);
+    addRow(t("debugFrequency", "周波数の異常度"), measuredScore(analysis.frequencyAnomaly, "frequency"), times.frequency, localReused);
+    addRow(analysis.localModelLabel || t("localModel", "ローカル画像モデル"), measuredScore(analysis.pixelProbability, "model"), times.model, localReused);
+    addRow(t("debugOverall", "総合スコア"), result.unavailable ? "—" : percent(result.confidence), debug.finalTiming || times.fusion, !debug.finalTiming && debug.shared);
+    return {
+      rows,
+      totalTime: demo ? "—" : duration(debug.totalMs),
+      note: demo ? t("debugDemo", "操作テスト用の模擬スコアです。実測時間はありません。") :
+        t("debugNote", "総合スコアは判定ルールが採用した値です。根拠がしきい値に届かない場合は0%です。全体の時間には並列処理や待ち時間を含みます。")
+    };
+  }
+
+  globalThis.AiImageBadgePresentation = Object.freeze({ getBadgePresentation, getDebugReport });
 })();

@@ -320,11 +320,11 @@ export function fuseDetectionResults({
     const reasons = [];
     const evidence = [];
     if (openAiProvenance.synthIdDetected) {
-      reasons.push(t("apiSynthIdDetected", "OpenAI公式APIがSynthIDウォーターマークを検出しました"));
+      reasons.push(t("apiSynthIdDetected", "OpenAIのContent Provenance APIがSynthIDウォーターマークを検出しました"));
       evidence.push("OpenAI SynthID");
     }
     if (openAiProvenance.trustedC2paDetected) {
-      reasons.push(t("apiC2paDetected", "OpenAI公式APIが信頼済みContent Credentialsを検出しました"));
+      reasons.push(t("apiC2paDetected", "OpenAIのContent Provenance APIが信頼済みContent Credentialsを検出しました"));
       evidence.push("OpenAI C2PA");
     }
     if (openAiProvenance.model) reasons.push(t("openAiModel", `OpenAIモデル: ${openAiProvenance.model}`, [openAiProvenance.model]));

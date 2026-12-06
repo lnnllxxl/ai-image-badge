@@ -2,6 +2,13 @@ MIT License
 
 Copyright (c) 2025 Jeongsoo Park
 
+Copyright (c) 2025 Han Yoon, Borderless / Ethix R&D
+
+Copyright (c) 2026 Han Yoon, Borderless / Ethix R&D
+
+[HuggingFace integration, ONNX model exports, configuration fixes,
+benchmark tools, and deployment infrastructure]
+
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
